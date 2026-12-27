@@ -1,0 +1,21 @@
+import {test,expect} from '@playwright/test'
+test('resume, grade and persist a lesson',async({page:p})=>{
+await p.goto('/')
+await p.getByText('Resume course').click()
+await p.getByText('1600').click()
+await p.getByText('Check answers').click()
+await expect(p.getByText(/Score 100/)).toBeVisible()
+await p.getByText('Complete & next').click()
+await p.reload()
+await expect(p.getByText(/Lesson 4 of 5/)).toBeVisible()
+})
+test('assemble a mobile course',async({page:p})=>{
+await p.setViewportSize({width:375,height:800})
+await p.goto('/')
+await p.getByText('Create course').click()
+await p.getByPlaceholder('What do you want to learn?').fill('Custom plan')
+await p.getByText('Aperture').click()
+await p.locator('form .primary').click()
+await expect(p.getByRole('heading',{name:'Custom plan'})).toBeVisible()
+expect(await p.locator('body').evaluate(el=>el.scrollWidth)).toBeLessThanOrEqual(375)
+})
